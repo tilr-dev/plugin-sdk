@@ -75,7 +75,7 @@ biome.json            { "root": true, "extends": ["@tilr-dev/plugin/biome"] }
 lefthook.yml          extends: [node_modules/@tilr-dev/plugin/presets/lefthook.yml]
 commitlint.config.js  export { default } from '@tilr-dev/plugin/commitlint'
 AGENTS.md, CLAUDE.md  the rules for whoever writes the code (CLAUDE.md is `@AGENTS.md`)
-.github/workflows/    ci.yml (the SDK's reusable plugin.yml) and release.yml (release-please)
+.github/workflows/    ci.yml (the SDK's reusable plugin.yml) and release.yml (npm publishing by tag)
 src/index.ts(x)       the plugin
 src/api.ts            optional: the service's types → dist/api.d.ts
 test/*.spec.ts        e2e on the harness (@tilr-dev/plugin/test)
@@ -258,7 +258,7 @@ builds the page. The SDK takes two things from a web checkout (`$TILR_WEB_DIR`, 
   emits the declarations with web's `tsconfig.api.json` into a temp folder and fails on any
   difference; `npm run api:sync` copies them in. A diff in `api/` is a change of the contract:
   set `tilrApi` to the API version web implements and commit it as `feat` (`feat!` for anything
-  that breaks a plugin built against the old one), so release-please bumps the package too.
+  that breaks a plugin built against the old one).
 - **`site/`** (the page, its built-in plugins, `tilr.js`, `tilr/{react,ui,native}.js`, the vendored
   cordis and React) is committed and is copied by `npm run sync:runtime`, which requires the
   plugin API web implements (web's package.json version, which its build reports as
@@ -272,8 +272,8 @@ Three versions, each moving on its own:
 
 | version | where | changes |
 | --- | --- | --- |
-| SDK package | package.json `version` | release-please, from the Conventional Commits (any fix of the tools, presets or harness) |
-| plugin API | package.json `tilrApi` | only when the `api/` contract changes, together with `npm run api:sync` (and `sync:runtime`); release-please never touches it |
+| SDK package | package.json `version` | set from the release tag in the publishing checkout |
+| plugin API | package.json `tilrApi` | only when the `api/` contract changes, together with `npm run api:sync` (and `sync:runtime`) |
 | web (core) | web's package.json | independently, in the core repo; today it is also the API its page reports |
 
 `tilr-plugin build` stamps a plugin `api: ^<tilrApi>` of the installed SDK (its `version` for an
@@ -282,22 +282,16 @@ were.
 
 ### Releasing
 
-release-please (`.github/workflows/release.yml`) keeps a release PR open from the Conventional
-Commits on main (version bump in package.json and the manifest, CHANGELOG entry; while 0.x
-`feat` and breaking changes bump the minor, `fix` the patch). It bumps only `version`, never
-`tilrApi` (Versions). Merging it tags `vX.Y.Z` and creates the GitHub release; then the
-`publish` job of the same workflow checks out the tag, runs `verify --full --skip api` and
-`npm publish --provenance --access public`. The `npm` environment only admits `main` and has no
-required reviewer: merging the release PR is the approval.
+Push a release tag on green `main`. The workflow in `.github/workflows/release.yml` requires
+the tagged commit to be an ancestor of `main`, then sets the package version from the tag
+without its leading `v` and runs `npm run verify -- --full --skip api`. A `vX.Y.Z` tag publishes
+to npm's `latest` dist-tag. A `vX.Y.Z-rc.N` tag publishes to `next`. Publishing uses
+`npm publish --provenance`.
 
-Publishing uses npm trusted publishing (OIDC: no token; provenance links the tarball to the
-run). npm's trusted publisher for the package is bound to repository `tilr-dev/plugin-sdk`,
-workflow file `release.yml`, environment `npm`. It needs no web checkout: `site/` is committed,
-and `api:check` (web's sources) is run locally whenever `api/` or `site/` is synced.
-
-The release-please job acts as the org GitHub App `tilr-bot` (a short-lived installation token,
-`TILR_BOT_CLIENT_ID` / `TILR_BOT_PRIVATE_KEY`), so the release PR is opened by tilr-bot and CI
-runs on it like on any other PR: it is merged through the same required checks, with no bypass.
+The npm trusted publisher uses OIDC and is bound to the `tilr-dev/plugin-sdk` repository,
+`release.yml` workflow, and `npm` environment. Configure the environment and trusted publisher
+to accept release tags. The workflow uses the committed `site/` runtime. Run `api:check`
+against web's sources locally when syncing `api/` or `site/`.
 
 ## Checks & contributing
 
@@ -331,17 +325,19 @@ staged files and runs gitleaks on the staged diff; **commit-msg** runs commitlin
 attribution lines); **pre-push** runs `npm run verify`.
 
 CI (`.github/workflows/`): `ci.yml` runs `verify --full --skip api` on Node 22 and 24 on
-every pull request and push to main (everything, with the unit tests that need `site/` and
+every pull request and push to `dev` or `main` (everything, with the unit tests that need `site/` and
 `npm pack --dry-run`, but `api:check`, which needs web's sources); `plugin.yml` is
 `verify:full` for plugin repos (`uses: tilr-dev/plugin-sdk/.github/workflows/plugin.yml@v0.2.0`, pinned to a release tag and bumped by Dependabot,
 input `node-version`; the SDK comes from npm with `site/` in it); `release.yml` is
-release-please and the npm publish of each release (Releasing). Workflows have minimal
+npm publishing on release tags (Releasing). Workflows have minimal
 `permissions`, no `pull_request_target`, and actions pinned by commit SHA. Dependabot
 (`.github/dependabot.yml`) updates the actions and the npm dependencies weekly, `typescript`,
 `oxlint` and `oxlint-tsgolint` in one group of their own.
 
 Contributing: read [AGENTS.md](AGENTS.md). Short branches, Conventional Commits, PRs
-squash-merged into a green `main`; `npm run verify` before every commit.
+squash-merged into `dev` after the branch switch. wf-green runs the check in
+`.wf-green.yaml` on Linux and promotes green commits to `main`. Run `npm run verify` before
+every commit.
 
 ## License
 

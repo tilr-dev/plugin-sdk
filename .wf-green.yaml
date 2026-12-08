@@ -1,0 +1,5 @@
+# The Linux check worker needs Node.js, npm, and gitleaks on PATH.
+# CI=true makes verify fail if gitleaks is missing. In the exported tree it scans files.
+check:
+  argv: [sh, -ec, "export CI=true; npm ci && npm run verify -- --full --skip api"]
+  timeout: 20m
