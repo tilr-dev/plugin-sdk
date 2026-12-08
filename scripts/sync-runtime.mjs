@@ -16,8 +16,8 @@
 //   --check    copy nothing: fail unless ./site is a synced page of this package's `tilrApi`
 //              (prepack runs it, so a tarball never ships without the page)
 //
-// The plugin API version (package.json `tilrApi`) is not the SDK's package version: release-please
-// bumps `version` freely, `tilrApi` changes only with the api/ contract (npm run api:sync).
+// The release tag sets the SDK package version. The plugin API version (`tilrApi`) changes
+// only with the api/ contract (npm run api:sync).
 //
 // site/.sync.json records what was copied: the page's plugin API version (`api`), web's package
 // version and commit, whether web was dirty.

@@ -1,4 +1,4 @@
-# The SDK's CI: `tilr-plugin verify --full --skip api` on every PR and every push to main
+# The SDK's CI: `tilr-plugin verify --full --skip api` on every PR and every push to dev or main
 # (repo standard, §9). site/ (the core page) is committed, so everything runs without a web
 # checkout (format, lint, types, unit with the site/ tests, dupes, unused, secrets, deps, pack)
 # except `api` (npm run api:check), which emits api/ from web's sources: run it locally with a
@@ -10,7 +10,7 @@ name: ci
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [dev, main]
 
 permissions:
   contents: read

@@ -9,7 +9,7 @@
 //   (default)  check: exit 1 when api/ differs from what web emits now
 //   --write    replace api/ with the fresh emit; then set package.json `tilrApi` to the API
 //              version web implements, and commit it as feat (or feat! for a break) so
-//              release-please bumps the package (README, Versions)
+//              the package version comes from the release tag (README, Versions)
 import { execFileSync } from 'node:child_process'
 import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'

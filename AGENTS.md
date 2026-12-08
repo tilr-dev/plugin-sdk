@@ -21,7 +21,9 @@ you commit is published. README.md says what is where; docs/ has the details.
 - **No AI attribution**: no "Generated with …" lines, no agent `Co-Authored-By`. commitlint
   rejects them.
 - Small commits, one logical change each. Work in short branches (`feat/12-short-name`), PRs are
-  squash-merged into `main`, which stays green and releasable. Releases are release-please's.
+  squash-merged into `dev` after the branch switch. wf-green promotes verified commits to `main`.
+  Push release tags on green `main`. The tag supplies the npm package version, and
+  `release.yml` publishes `vX.Y.Z` to `latest` and `vX.Y.Z-rc.N` to `next`.
 
 ## Code
 
@@ -36,10 +38,9 @@ you commit is published. README.md says what is where; docs/ has the details.
   split such a string.
 - `api/` is the plugin contract: it changes only through `npm run api:sync` from the core repo,
   with a `tilrApi` bump in a `feat` commit (README, Keeping api/ and site/ in sync, Versions).
-  `site/` changes only through `npm run sync:runtime`. CHANGELOG.md is release-please's.
+  `site/` changes only through `npm run sync:runtime`.
 - What ships to plugin repos (`presets/`, `tsconfig.plugin*.json`, `tools/verify.mjs`,
-  `tools/disable-comments.mjs`, `tools/init-plugin.mjs`) changes every plugin's checks: say so in
-  the CHANGELOG.
+  `tools/disable-comments.mjs`, `tools/init-plugin.mjs`) changes every plugin's checks.
 
 ## Secrets
 

@@ -10,7 +10,7 @@ import conventionalCommits from 'conventional-changelog-conventionalcommits'
 
 // The parser options as an object, imported from here (a dependency of this package), not a
 // preset name the repo would have to resolve: a plugin repo has it only through this package.
-// They parse `feat!:` and `BREAKING CHANGE:` like release-please does.
+// They parse `feat!:` and `BREAKING CHANGE:`.
 const parserPreset = { parserOpts: (await conventionalCommits()).parser }
 
 /** The types a commit may have (the repo standard, §5); `revert` for `git revert`. */
