@@ -23,7 +23,11 @@ test('release runs for v tags only, excluding tag deletions', () => {
 function fixture(t) {
   const cwd = mkdtempSync(join(tmpdir(), 'tilr-release-test-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
-  const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim()
+  // Git hooks export repository-specific variables. Keep them out of the fixture.
+  const env = { ...process.env }
+  const gitVariables = execFileSync('git', ['rev-parse', '--local-env-vars'], { encoding: 'utf8' })
+  for (const name of gitVariables.trim().split('\n')) delete env[name]
+  const git = (...args) => execFileSync('git', args, { cwd, env, encoding: 'utf8' }).trim()
   git('init', '--quiet')
   git('config', 'user.name', 'Release test')
   git('config', 'user.email', 'release@example.test')
@@ -33,11 +37,11 @@ function fixture(t) {
   git('update-ref', 'refs/remotes/origin/main', mainTip)
   const offMain = git('commit-tree', tree, '-p', main, '-m', 'Unpromoted commit')
   writeFileSync(join(cwd, 'package.json'), JSON.stringify({ name: 'fixture', version: '0.1.0', tilrApi: '0.2.0' }))
-  return { cwd, git, main, offMain }
+  return { cwd, env, git, main, offMain }
 }
 
 function runRelease(t, tag, onMain) {
-  const { cwd, git, main, offMain } = fixture(t)
+  const { cwd, env, git, main, offMain } = fixture(t)
   git('tag', tag, onMain ? main : offMain)
   git('checkout', '--quiet', '--detach', `refs/tags/${tag}`)
 
@@ -65,7 +69,7 @@ function runRelease(t, tag, onMain) {
   const result = spawnSync('bash', ['-e', '-o', 'pipefail', '-c', script], {
     cwd,
     encoding: 'utf8',
-    env: { ...process.env, GITHUB_REF_NAME: tag, GITHUB_ENV: join(cwd, 'github-env') },
+    env: { ...env, GITHUB_REF_NAME: tag, GITHUB_ENV: join(cwd, 'github-env') },
   })
   assert.ifError(result.error)
   return { ...result, manifest: JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8')) }
