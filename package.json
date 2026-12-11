@@ -114,19 +114,19 @@
     "pack:check": "npm pack --dry-run"
   },
   "dependencies": {
-    "@biomejs/biome": "^2.5.15",
-    "@commitlint/cli": "^21.2.3",
+    "@biomejs/biome": "^2.6.10",
+    "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.2.3",
     "conventional-changelog-conventionalcommits": "^10.4.1",
-    "jscpd": "^5.4.1",
-    "knip": "^6.41.0"
+    "jscpd": "^5.4.3",
+    "knip": "^6.53.0"
   },
   "peerDependencies": {
-    "@playwright/test": "^1.64.0",
+    "@playwright/test": "^1.65.2",
     "@types/react": "^19.0.0",
     "cordis": "^4.0.1",
     "esbuild": ">=0.25",
-    "lefthook": "^2.2.2",
+    "lefthook": "^2.3.2",
     "oxlint": "^1.88.0",
     "oxlint-tsgolint": "^7.0.2004"
   },
@@ -151,12 +151,12 @@
     }
   },
   "devDependencies": {
-    "@playwright/test": "^1.64.0",
-    "@types/node": "^26.6.4",
-    "@types/react": "19.3.0",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "@types/react": "19.3.3",
     "cordis": "npm:@deepseek-ai/cordis@4.0.1",
     "esbuild": "^0.28.2",
-    "lefthook": "^2.2.2",
+    "lefthook": "^2.3.2",
     "oxlint": "^1.88.0",
     "oxlint-tsgolint": "^7.0.2004",
     "typescript": "~7.0.2"
